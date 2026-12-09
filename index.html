@@ -1,43 +1,311 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My Calculator</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcStudio — Calculator, Unit &amp; World Currency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-    <div class="calculator">
-        <h2>Calculator</h2>
-
-        <input type="text" id="display" readonly>
-
-        <div class="buttons">
-            <button onclick="clearDisplay()" class="special">AC</button>
-            <button onclick="deleteLast()" class="special">DEL</button>
-            <button onclick="appendValue('%')" class="special">%</button>
-            <button onclick="appendValue('/')" class="operator">÷</button>
-
-            <button onclick="appendValue('7')">7</button>
-            <button onclick="appendValue('8')">8</button>
-            <button onclick="appendValue('9')">9</button>
-            <button onclick="appendValue('*')" class="operator">×</button>
-
-            <button onclick="appendValue('4')">4</button>
-            <button onclick="appendValue('5')">5</button>
-            <button onclick="appendValue('6')">6</button>
-            <button onclick="appendValue('-')" class="operator">−</button>
-
-            <button onclick="appendValue('1')">1</button>
-            <button onclick="appendValue('2')">2</button>
-            <button onclick="appendValue('3')">3</button>
-            <button onclick="appendValue('+')" class="operator">+</button>
-
-            <button onclick="appendValue('0')" class="zero">0</button>
-            <button onclick="appendValue('.')">.</button>
-            <button onclick="calculate()" class="equal">=</button>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>∑</span>
         </div>
-    </div>
+        <div class="brand-text">
+          <h1>CalcStudio</h1>
+          <p>Scientific · Units · World Currency</p>
+        </div>
+      </div>
 
-    <script src="script.js"></script>
+      <nav class="mode-tabs" role="tablist" aria-label="Calculator Modes">
+        <button class="mode-tab active" role="tab" aria-selected="true" data-mode="calculator" id="tab-calculator">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="8.01" y2="18"/><line x1="12" y1="18" x2="16" y2="18"/></svg>
+          Calculator
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="units" id="tab-units">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 6H3"/><path d="M21 18H3"/><path d="M7 6v4"/><path d="M11 6v3"/><path d="M15 6v4"/><path d="M19 6v3"/><path d="M7 18v-4"/><path d="M12 18v-3"/><path d="M17 18v-4"/></svg>
+          Unit Converter
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" data-mode="currency" id="tab-currency">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>
+          World Currency
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- PANEL 1: CALCULATOR -->
+      <section class="panel active" id="panel-calculator" role="tabpanel" aria-labelledby="tab-calculator">
+        <div class="calc-layout">
+          <div class="calc-card">
+            <!-- Toolbar inside calculator -->
+            <div class="calc-toolbar">
+              <div class="pill-toggle" role="group" aria-label="Calculator layout">
+                <button class="pill-btn active" id="btn-mode-sci" type="button">Scientific</button>
+                <button class="pill-btn" id="btn-mode-std" type="button">Standard</button>
+              </div>
+              <div class="toolbar-right">
+                <button class="angle-badge" id="btn-angle-toggle" type="button" title="Toggle Degrees / Radians">DEG</button>
+                <span class="memory-pill" id="memory-indicator" hidden>M: <strong id="memory-value">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Display -->
+            <div class="calc-display">
+              <div class="display-expression" id="calc-expression" aria-live="polite"></div>
+              <div class="display-row">
+                <span class="display-equals" id="calc-equals-sign" aria-hidden="true"></span>
+                <input
+                  type="text"
+                  class="display-main"
+                  id="calc-display"
+                  value="0"
+                  readonly
+                  aria-label="Calculator result"
+                />
+              </div>
+              <div class="display-preview" id="calc-preview"></div>
+            </div>
+
+            <!-- Memory Bar -->
+            <div class="memory-bar" aria-label="Memory controls">
+              <button class="mem-btn" data-mem="MC" type="button" title="Memory Clear">MC</button>
+              <button class="mem-btn" data-mem="MR" type="button" title="Memory Recall">MR</button>
+              <button class="mem-btn" data-mem="M+" type="button" title="Memory Add">M+</button>
+              <button class="mem-btn" data-mem="M-" type="button" title="Memory Subtract">M−</button>
+              <button class="mem-btn" data-mem="MS" type="button" title="Memory Store">MS</button>
+              <button class="mem-btn copy-btn" id="btn-copy-result" type="button" title="Copy result">Copy</button>
+            </div>
+
+            <!-- Keypad Area -->
+            <div class="keypad-wrapper">
+              <!-- Scientific Keypad -->
+              <div class="sci-grid" id="sci-grid">
+                <button class="key key-sci" data-action="fn" data-val="sin(" type="button">sin</button>
+                <button class="key key-sci" data-action="fn" data-val="cos(" type="button">cos</button>
+                <button class="key key-sci" data-action="fn" data-val="tan(" type="button">tan</button>
+                <button class="key key-sci" data-action="fn" data-val="log(" type="button">log</button>
+                <button class="key key-sci" data-action="fn" data-val="ln(" type="button">ln</button>
+
+                <button class="key key-sci" data-action="fn" data-val="asin(" type="button">sin⁻¹</button>
+                <button class="key key-sci" data-action="fn" data-val="acos(" type="button">cos⁻¹</button>
+                <button class="key key-sci" data-action="fn" data-val="atan(" type="button">tan⁻¹</button>
+                <button class="key key-sci" data-action="pow10" type="button">10ˣ</button>
+                <button class="key key-sci" data-action="exp" type="button">eˣ</button>
+
+                <button class="key key-sci" data-action="sq" type="button">x²</button>
+                <button class="key key-sci" data-action="cube" type="button">x³</button>
+                <button class="key key-sci" data-action="op" data-val="^" type="button">xʸ</button>
+                <button class="key key-sci" data-action="fn" data-val="sqrt(" type="button">√x</button>
+                <button class="key key-sci" data-action="fn" data-val="cbrt(" type="button">∛x</button>
+
+                <button class="key key-sci" data-action="inv" type="button">1/x</button>
+                <button class="key key-sci" data-action="fn" data-val="abs(" type="button">|x|</button>
+                <button class="key key-sci" data-action="fact" type="button">n!</button>
+                <button class="key key-sci" data-action="const" data-val="π" type="button">π</button>
+                <button class="key key-sci" data-action="const" data-val="e" type="button">e</button>
+              </div>
+
+              <!-- Standard Keypad -->
+              <div class="std-grid">
+                <button class="key key-danger" data-action="clear-all" type="button">AC</button>
+                <button class="key key-util" data-action="clear-entry" type="button">CE</button>
+                <button class="key key-util" data-action="backspace" type="button" aria-label="Backspace">⌫</button>
+                <button class="key key-op" data-action="op" data-val="÷" type="button">÷</button>
+
+                <button class="key key-util" data-action="paren" data-val="(" type="button">(</button>
+                <button class="key key-util" data-action="paren" data-val=")" type="button">)</button>
+                <button class="key key-util" data-action="percent" type="button">%</button>
+                <button class="key key-op" data-action="op" data-val="×" type="button">×</button>
+
+                <button class="key key-num" data-action="digit" data-val="7" type="button">7</button>
+                <button class="key key-num" data-action="digit" data-val="8" type="button">8</button>
+                <button class="key key-num" data-action="digit" data-val="9" type="button">9</button>
+                <button class="key key-op" data-action="op" data-val="−" type="button">−</button>
+
+                <button class="key key-num" data-action="digit" data-val="4" type="button">4</button>
+                <button class="key key-num" data-action="digit" data-val="5" type="button">5</button>
+                <button class="key key-num" data-action="digit" data-val="6" type="button">6</button>
+                <button class="key key-op" data-action="op" data-val="+" type="button">+</button>
+
+                <button class="key key-num" data-action="digit" data-val="1" type="button">1</button>
+                <button class="key key-num" data-action="digit" data-val="2" type="button">2</button>
+                <button class="key key-num" data-action="digit" data-val="3" type="button">3</button>
+                <button class="key key-equals span-2-row" data-action="equals" type="button">=</button>
+
+                <button class="key key-num" data-action="negate" type="button">±</button>
+                <button class="key key-num" data-action="digit" data-val="0" type="button">0</button>
+                <button class="key key-num" data-action="decimal" type="button">.</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Side Panel: Calculation History -->
+          <aside class="side-card">
+            <div class="side-header">
+              <div>
+                <h2>History</h2>
+                <p>Click any entry to reuse</p>
+              </div>
+              <button class="text-btn" id="btn-clear-history" type="button">Clear</button>
+            </div>
+            <ul class="history-list" id="history-list">
+              <li class="history-empty">No calculations yet. Try an expression or press keyboard keys.</li>
+            </ul>
+            <div class="shortcuts-box">
+              <h3>Keyboard Shortcuts</h3>
+              <div class="shortcut-grid">
+                <span><kbd>0-9</kbd> Digits</span>
+                <span><kbd>+ - * /</kbd> Operators</span>
+                <span><kbd>Enter</kbd> Evaluate</span>
+                <span><kbd>Backspace</kbd> Delete</span>
+                <span><kbd>Esc</kbd> Clear All</span>
+                <span><kbd>( )</kbd> Parentheses</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- PANEL 2: UNIT CONVERTER -->
+      <section class="panel" id="panel-units" role="tabpanel" aria-labelledby="tab-units">
+        <div class="converter-shell">
+          <div class="converter-card">
+            <div class="card-head">
+              <div>
+                <h2>Unit Converter</h2>
+                <p>Instant high-precision conversion across 10 measurement categories</p>
+              </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="category-pills" id="unit-categories" role="tablist" aria-label="Unit categories"></div>
+
+            <!-- Conversion Box -->
+            <div class="convert-grid">
+              <div class="convert-box">
+                <label class="field-label" for="unit-from-value">From</label>
+                <div class="input-select-group">
+                  <input type="number" step="any" id="unit-from-value" class="amount-input" value="1" />
+                  <select id="unit-from-select" class="unit-select" aria-label="Source unit"></select>
+                </div>
+              </div>
+
+              <button class="swap-btn" id="btn-swap-units" type="button" title="Swap units" aria-label="Swap units">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </button>
+
+              <div class="convert-box result-highlight">
+                <label class="field-label" for="unit-to-value">To</label>
+                <div class="input-select-group">
+                  <input type="number" step="any" id="unit-to-value" class="amount-input" />
+                  <select id="unit-to-select" class="unit-select" aria-label="Target unit"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formula Bar -->
+            <div class="formula-bar">
+              <span class="formula-badge">Formula</span>
+              <span id="unit-formula-text">—</span>
+              <button class="text-btn copy-inline" id="btn-copy-unit" type="button">Copy Result</button>
+            </div>
+          </div>
+
+          <!-- All Units Quick Reference Table -->
+          <div class="reference-card">
+            <div class="side-header">
+              <div>
+                <h2>All Equivalent Units</h2>
+                <p>Live breakdown for your current input</p>
+              </div>
+            </div>
+            <div class="ref-grid" id="unit-all-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: WORLD CURRENCY -->
+      <section class="panel" id="panel-currency" role="tabpanel" aria-labelledby="tab-currency">
+        <div class="converter-shell">
+          <div class="converter-card">
+            <div class="card-head currency-head">
+              <div>
+                <h2>World Currency Converter</h2>
+                <p>Convert across 32 global currencies with live rates &amp; offline fallback</p>
+              </div>
+              <div class="rate-status-wrap">
+                <span class="status-badge" id="currency-status-badge">Loading rates…</span>
+                <button class="refresh-btn" id="btn-refresh-rates" type="button" title="Fetch latest exchange rates">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                  Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="convert-grid">
+              <div class="convert-box">
+                <label class="field-label" for="curr-from-value">Amount</label>
+                <div class="input-select-group">
+                  <input type="number" step="any" min="0" id="curr-from-value" class="amount-input" value="100" />
+                  <select id="curr-from-select" class="unit-select" aria-label="From currency"></select>
+                </div>
+              </div>
+
+              <button class="swap-btn" id="btn-swap-currency" type="button" title="Swap currencies" aria-label="Swap currencies">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+              </button>
+
+              <div class="convert-box result-highlight">
+                <label class="field-label" for="curr-to-value">Converted</label>
+                <div class="input-select-group">
+                  <input type="number" step="any" min="0" id="curr-to-value" class="amount-input" />
+                  <select id="curr-to-select" class="unit-select" aria-label="To currency"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Amounts & Exchange Rate Info -->
+            <div class="currency-meta-bar">
+              <div class="quick-amounts" aria-label="Quick amounts">
+                <button class="chip-btn" data-curr-amt="1" type="button">1</button>
+                <button class="chip-btn" data-curr-amt="10" type="button">10</button>
+                <button class="chip-btn" data-curr-amt="100" type="button">100</button>
+                <button class="chip-btn" data-curr-amt="1000" type="button">1,000</button>
+                <button class="chip-btn" data-curr-amt="10000" type="button">10,000</button>
+              </div>
+              <div class="rate-info-text" id="curr-rate-info">—</div>
+            </div>
+          </div>
+
+          <!-- World Currency Matrix -->
+          <div class="reference-card">
+            <div class="side-header">
+              <div>
+                <h2>Major World Currencies</h2>
+                <p id="curr-board-subtitle">Equivalent value across global markets</p>
+              </div>
+              <input type="search" id="curr-filter" class="search-input" placeholder="Filter currency (e.g. Euro, JPY)…" aria-label="Filter currencies" />
+            </div>
+            <div class="currency-grid" id="currency-board"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>CalcStudio · Precision Professional Edition</span>
+      <span id="toast" class="toast" role="status" aria-live="polite"></span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
